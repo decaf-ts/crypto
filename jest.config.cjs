@@ -18,6 +18,14 @@ const config = {
   transformIgnorePatterns: ["node_modules/(?!(jose)/)"],
   moduleNameMapper: {
     "^@decaf-ts/core/ram$": "<rootDir>/node_modules/@decaf-ts/core/lib/cjs/ram/index.cjs",
+    // Linked-workspace guard: `node_modules/@decaf-ts/core/lib` is a symlink to
+    // the sibling core repo, so its bare `@decaf-ts/logging` import resolves to
+    // core's nested copy while crypto's test imports its own copy. Two physical
+    // copies mean two `Logging` singletons, and a spy on `Logging.get()` in
+    // crypto observes a different instance from the logger `JwtService` emits
+    // through core. Pin `@decaf-ts/logging` to crypto's copy so the whole test
+    // graph shares one instance without relying on `--preserve-symlinks`.
+    "^@decaf-ts/logging$": "<rootDir>/node_modules/@decaf-ts/logging",
   },
   collectCoverage: false,
   coverageDirectory: "./workdocs/reports/coverage",

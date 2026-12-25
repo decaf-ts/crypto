@@ -4,6 +4,17 @@
   "description": "decaf-ts crypto wrappers",
   "type": "module",
   "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/types/index.d.mts",
+        "default": "./lib/esm/index.js"
+      },
+      "require": {
+        "types": "./lib/types/index.d.cts",
+        "default": "./lib/cjs/index.cjs"
+      },
+      "default": "./lib/esm/index.js"
+    },
     "./browser": {
       "import": {
         "types": "./lib/types/browser/index.d.mts",
