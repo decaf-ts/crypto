@@ -11,7 +11,7 @@
  *
  * This module is designed to provide a consistent and environment-agnostic way to perform cryptographic operations within the decaf-ts ecosystem.
  */
-import "./overrides";
 export * from "./overrides";
+export * from "./extensions";
 export * from "./common";
 export * from "./version";

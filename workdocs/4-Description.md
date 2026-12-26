@@ -6,6 +6,7 @@
 
 | Subpath | Contents |
 |---------|----------|
+| `@decaf-ts/crypto` | Root entrypoint; re-exports `common`, `version`, `overrides` (type augmentation for `ModelBuilder.prototype.encrypt`), and `extensions` (`installCrypto`/`uninstallCrypto`/`CRYPTO_EXTENSION`) |
 | `@decaf-ts/crypto/common` | Shared algorithm types, `CryptoKey`, `getCrypto()`, `getSubtle()` |
 | `@decaf-ts/crypto/node` | Node implementations: `Subtle`, `Crypto`, `Obfuscation`, PBKDF2 helpers |
 | `@decaf-ts/crypto/browser` | Browser implementations: `Subtle`, `Crypto` |
@@ -21,4 +22,4 @@
 - JWT helpers use `jose` with HS256 (`sign`/`verify`) and support remote JWKS verification through `JwtOptions.verifyUrl` plus explicit `allowDecodeOnly` decoding.
 - The `decaf-crypto` CLI exposes `encrypt`, `decrypt`, `obfuscate`, and `deobfuscate` commands.
 
-> Known packaging gap (recorded for CTO): `package.json` currently has no `"."` export and no `"./overrides"` export. Import the documented subpaths above; the `ModelBuilder.encrypt` extension is only importable via source path in this repository until `./overrides` is added to `exports`.
+The package is side-effect free on import and does not self-register its library version. `@encrypt` works without installation; call `installCrypto()` (exported from the root entrypoint) to install the `ModelBuilder.prototype.encrypt` helper. `installCrypto()` does not register `@decaf-ts/crypto` in `Metadata.libraries()`; register it explicitly with `Metadata.registerLibrary` if needed. The `overrides` and `extensions` source modules are re-exported from the root entrypoint; they are not package subpaths. The cross-package migration notes live at `workdocs/migrations/SAA-5410-explicit-install-facades.md` in the workspace root.

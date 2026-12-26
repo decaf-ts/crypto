@@ -37,6 +37,7 @@ Documentation [here](https://decaf-ts.github.io/crypto/), Test results [here](ht
 
 | Subpath | Contents |
 |---------|----------|
+| `@decaf-ts/crypto` | Root entrypoint; re-exports `common`, `version`, `overrides` (type augmentation for `ModelBuilder.prototype.encrypt`), and `extensions` (`installCrypto`/`uninstallCrypto`/`CRYPTO_EXTENSION`) |
 | `@decaf-ts/crypto/common` | Shared algorithm types, `CryptoKey`, `getCrypto()`, `getSubtle()` |
 | `@decaf-ts/crypto/node` | Node implementations: `Subtle`, `Crypto`, `Obfuscation`, PBKDF2 helpers |
 | `@decaf-ts/crypto/browser` | Browser implementations: `Subtle`, `Crypto` |
@@ -52,12 +53,35 @@ Documentation [here](https://decaf-ts.github.io/crypto/), Test results [here](ht
 - JWT helpers use `jose` with HS256 (`sign`/`verify`) and support remote JWKS verification through `JwtOptions.verifyUrl` plus explicit `allowDecodeOnly` decoding.
 - The `decaf-crypto` CLI exposes `encrypt`, `decrypt`, `obfuscate`, and `deobfuscate` commands.
 
-> Known packaging gap (recorded for CTO): `package.json` currently has no `"."` export and no `"./overrides"` export. Import the documented subpaths above; the `ModelBuilder.encrypt` extension is only importable via source path in this repository until `./overrides` is added to `exports`.
+The package is side-effect free on import and does not self-register its library version. `@encrypt` works without installation; call `installCrypto()` (exported from the root entrypoint) to install the `ModelBuilder.prototype.encrypt` helper. `installCrypto()` does not register `@decaf-ts/crypto` in `Metadata.libraries()`; register it explicitly with `Metadata.registerLibrary` if needed. The `overrides` and `extensions` source modules are re-exported from the root entrypoint; they are not package subpaths. The cross-package migration notes live at `workdocs/migrations/SAA-5410-explicit-install-facades.md` in the workspace root.
 
 
 # How to Use @decaf-ts/crypto
 
 This document provides practical examples for using the `@decaf-ts/crypto` library.
+
+## Runtime installation
+
+Importing `@decaf-ts/crypto` is side-effect free and does not register the
+package version. `@encrypt` works without installation; the
+`ModelBuilder.prototype.encrypt(...)` helper is installed by the idempotent
+facade:
+
+```typescript
+import {
+  installCrypto,
+  uninstallCrypto,
+} from "@decaf-ts/crypto";
+
+installCrypto(); // installs ModelBuilder.prototype.encrypt
+uninstallCrypto();
+```
+
+The root entrypoint (`@decaf-ts/crypto`) re-exports the `overrides` and
+`extensions` source modules in addition to `common` and `version`; they are not
+package subpaths. The environment-specific APIs remain available under the
+`/node`, `/browser`, `/jwt`, `/integration`, and `/integration/services/*`
+subpaths.
 
 ## 1. Using the `@encrypt` Decorator for Model Encryption
 
@@ -288,8 +312,8 @@ decaf-crypto deobfuscate --target ./assets/logo.png.enc --secret "my-secret"
 - **`@encrypt` fails with a key-length error.** The plain string secret must be the exact raw key size for the algorithm (`32` UTF-8 bytes for AES-256, `24` for AES-192, `16` for AES-128). Pass a 32-byte string for `{ name: "AES-GCM", length: 256 }` or use a `SecretFunction`.
 - **`@prop` import.** `prop` is exported by `@decaf-ts/decoration`, not `@decaf-ts/decorator-validation`. `model`, `Model`, and validation decorators come from `@decaf-ts/decorator-validation`.
 - **Which encrypted format is stored?** Hex-encoded `IV || ciphertext` with a fixed 12-byte IV (first 24 hex chars are the IV). The decorator encrypts `JSON.stringify(value)` and parses it back on read.
-- **`ModelBuilder.encrypt(...)`.** The extension is registered by `src/overrides/ModelBuilderExtensions.ts`, but `package.json` currently does not export `./overrides`. Add `./overrides` to `exports` before documenting/using `import "@decaf-ts/crypto/overrides"` in a published package. Tracked for CTO as a packaging gap.
-- **No root export.** `package.json` `exports` has no `"."` entry; import `@decaf-ts/crypto/common`, `/node`, `/browser`, `/jwt`, `/integration`, or a service subpath.
+- **`ModelBuilder.encrypt(...)`.** Call `installCrypto()` before building a model with it. The extension is installed by the `@decaf-ts/crypto` facade (idempotent; `uninstallCrypto()` restores the previous state); the root entrypoint re-exports the overrides and extensions modules, so `import "@decaf-ts/crypto"` is sufficient.
+- **Root export.** `@decaf-ts/crypto` (`.`) is the root entrypoint and re-exports `common`, `version`, `overrides`, and `extensions`; environment-specific APIs remain under `/node`, `/browser`, `/jwt`, `/integration`, and `/services`.
 - **`decaf-crypto encrypt --file` without `--out` overwrites the file.** It writes the JSON envelope (`encryptedData`, `iv`, `salt`) back to the same path. Use `--out` when you want a separate file.
 - **Obfuscate/deobfuscate flags.** Use `--target <path>`, `--targets a,b`, or rely on automatic `assets` directory discovery under `--root` (`lib`, `dist`, `src`). `--file` / `--dir` are not options on this CLI.
 - **Decrypt rejects payloads without `salt`.** The CLI requires `salt` in the JSON input (it is produced by `encrypt`); `--key-length` and `--iv-length` must match the encryption settings.
