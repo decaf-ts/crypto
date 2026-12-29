@@ -10,8 +10,15 @@
  * - The package {@link module:@decaf-ts/crypto.VERSION|VERSION} and {@link module:@decaf-ts/crypto.PACKAGE_NAME|PACKAGE_NAME}.
  *
  * This module is designed to provide a consistent and environment-agnostic way to perform cryptographic operations within the decaf-ts ecosystem.
+ *
+ * Importing the package root restores the static override contract eagerly: it loads `./overrides`, which
+ * registers the `encrypt` `ModelBuilder` helper in the shared `Metadata`
+ * `DecoratorCategories.MODEL_BUILDER` category so `@decaf-ts/decorator-validation`
+ * discovers it automatically. No separate setup step is required; the root,
+ * overrides index, and overrides module entries are declared as intentional side
+ * effects in `package.json#sideEffects`.
  */
+import "./overrides";
 export * from "./overrides";
-export * from "./extensions";
 export * from "./common";
 export * from "./version";

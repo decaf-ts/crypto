@@ -3,6 +3,6 @@
  * @summary This script imports the `createCliProgram` function from the `cli-module` and executes it, parsing the command-line arguments.
  * @memberOf module:@decaf-ts/crypto
  */
-import crypto from "../cli-module";
+import crypto from "../cli";
 
 crypto().parse(process.argv);

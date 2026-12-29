@@ -91,6 +91,17 @@
         "default": "./lib/cjs/common/index.cjs"
       },
       "default": "./lib/esm/common/index.js"
+    },
+    "./cli": {
+      "import": {
+        "types": "./lib/types/cli/index.d.mts",
+        "default": "./lib/esm/cli/index.js"
+      },
+      "require": {
+        "types": "./lib/types/cli/index.d.cts",
+        "default": "./lib/cjs/cli/index.cjs"
+      },
+      "default": "./lib/esm/cli/index.js"
     }
   },
   "types": "./lib/types/index.d.mts",
@@ -115,6 +126,9 @@
     "test:dist": "TEST_TARGET=lib npm run test:all && TEST_TARGET=dist npm run test:all",
     "test:circular": "dpdm -T --no-warning --no-tree ./src/index.ts",
     "test:fuzz": "npm run test:all -- --testRegex='/tests/.*\\.fuzz\\.ts' --passWithNoTests",
+    "bench:crypto": "node --expose-gc bench/run-crypto-bench.mjs",
+    "bench:crypto:check": "node --expose-gc bench/run-crypto-bench.mjs --check",
+    "bench:crypto:update": "node --expose-gc bench/run-crypto-bench.mjs --update",
     "prepare-it-tests": "echo \"prepare-it-tests: no infra to boot\"",
     "coverage": "rimraf ./workdocs/reports/data/*.json && npm run test:all -- --coverage --config=./workdocs/reports/jest.coverage.config.cjs",
     "lint": "eslint .",
@@ -165,7 +179,14 @@
     "jose": "^6.2.15"
   },
   "module": "./lib/esm/index.js",
-  "sideEffects": false,
+  "sideEffects": [
+    "./lib/esm/index.js",
+    "./lib/cjs/index.cjs",
+    "./lib/esm/overrides/index.js",
+    "./lib/cjs/overrides/index.cjs",
+    "./lib/esm/overrides/ModelBuilderExtensions.js",
+    "./lib/cjs/overrides/ModelBuilderExtensions.cjs"
+  ],
   "overrides": {
     "open": "^11.0.4",
     "glob": "^14.0.7",
